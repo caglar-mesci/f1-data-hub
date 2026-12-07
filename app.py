@@ -166,7 +166,7 @@ CSS = """
   font-family: var(--sans) !important;
 }
 [data-testid="stDecoration"] { display: none; }
-.block-container { padding-top: 1.4rem; max-width: 1240px; }
+.block-container { padding-top: 3.4rem; max-width: 1240px; }  /* clear the Streamlit Cloud toolbar */
 h1, h2, h3, h4 { font-family: var(--cond) !important; text-transform: uppercase; letter-spacing: .02em;
                  font-weight: 700 !important; }
 section[data-testid="stSidebar"] { border-right: 1px solid var(--rule); background: #0E0E10; }
