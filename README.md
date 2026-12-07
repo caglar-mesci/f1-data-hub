@@ -1,65 +1,59 @@
-# 🏁 F1 Data Hub
+# F1 Data Hub
 
-[![Live Demo](https://img.shields.io/badge/Live-Demo-red?style=for-the-badge)](https://f1-data-caglarmesci.streamlit.app/)
+[![Live demo](https://img.shields.io/badge/Live-Demo-E10600?style=flat-square)](https://f1-data-caglarmesci.streamlit.app/)
 
-An interactive Formula 1 race analytics dashboard built with **FastF1** and **Streamlit**. 
+Compare any two Formula 1 drivers lap by lap: lap times, sector splits, the gap between them, tyre stints and pit stops. Built with Streamlit on free, public F1 data.
 
-This project transforms official timing data into a structured analytical interface for performance benchmarking, sector analysis, tyre strategy evaluation, and AI-driven session summaries.
+Live: https://f1-data-caglarmesci.streamlit.app/
 
----
+## Coverage
 
-## 🌐 Live Demo
-Play with the live app here: https://f1-data-caglarmesci.streamlit.app/
+| Seasons | Sessions | Data | Source |
+|---|---|---|---|
+| 2023 – now | Practice, sprint, qualifying, race, testing | Lap and sector times, tyre stints, pit stops, team colours, driver headshots, track maps | [OpenF1](https://openf1.org) |
+| 1996 – 2022 | Races | Lap times; pit stops from 2011 | [Jolpica-Ergast](https://github.com/jolpica/jolpica-f1) |
 
----
+New races appear automatically. Nothing is stored in the repository: data is fetched on demand and cached (event lists for 1 hour, session laps for 6 hours, career stats and images for 24 hours or longer). Failed requests are never cached, so a temporary API error clears itself on the next visit.
 
-## 🚀 Key Features
+## Features
 
-*   **Dynamic Session Loading:** Intelligent filtering that strictly retrieves actual past sessions (e.g., skips non-existent "Sprint" sessions dynamically).
-*   **Advanced Driver Duel Dashboard:** In-depth metrics comparing two drivers side-by-side (Best Lap, Average Pace, Fastest Sectors).
-*   **Pace & Sector Analysis:** Visual lap-by-lap comparison and Sector 1, 2, 3 micro-analysis.
-*   **Delta Analysis:** Real-time visual gap tracking (Driver 1 vs Driver 2 time delta).
-*   **Tyre Strategy Visualizer:** Automatic tyre stint detection mapped onto a visual timeline.
-*   **Smooth UX:** Seamless data fetching using Streamlit status animations.
+- **Homepage:** the latest race's top 10 with a one-click link into its analysis, and a world champions list. Title counts update automatically once a season is complete, and each driver has a profile with live career totals.
+- **Driver comparison:** large driver photos in team colours and a head-to-head table (result, best lap, average pace, best sectors, ideal lap, laps, pit stops).
+- **Timing:** fastest lap per driver for the whole field, with headshots and gaps.
+- **Pace:** lap-time history and lap-time distribution.
+- **Sectors:** sector times by lap (2023 onwards).
+- **Delta:** per-lap gap between the two drivers plus the cumulative gap.
+- **Tyres:** stint timeline for the two drivers and for the whole field (2023 onwards).
+- **Lap data:** every lap in the selected range.
+- **Filters:** a lap range, plus a quick-laps filter that drops in/out laps and laps slower than 107% of the fastest.
 
-## Architecture & Clean Code
+## Project structure
 
-This project strictly adheres to **Clean Code** principles, modularizing logic to ensure maintainability:
-- `app.py`: Contains only Streamlit UI, structured into isolated rendering functions (`render_homepage()`, `render_dashboard()`, `main()`).
-- `data_loader.py`: Handles state caching, FastF1 session fetching, and API error isolation.
-- `utils.py`: Centralized mathematical calculations, timedeltas processing, and formatting helpers.
+- `app.py`: Streamlit UI only (homepage, dashboard, Plotly charts, styling).
+- `data_loader.py`: all API access: OpenF1 and Jolpica-Ergast clients, per-host request pacing, retry with back-off on rate limits, caching.
+- `utils.py`: lap filtering, KPIs, stint detection and time formatting.
+- `.streamlit/config.toml`: theme.
 
+## Run locally
 
----
-
-## 🛠 Tech Stack
-
-- **Python 3.9+**
-- **FastF1** _(Telemetry & schedule data)_
-- **Pandas & NumPy** _(Data manipulation & vectorization)_
-- **Matplotlib** _(Data visualization)_
-- **Streamlit** _(Front-end UI & routing)_
-
----
-
-## ⚙️ Installation & Usage
+Requires Python 3.10+.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/caglar-mesci/f1-data-hub.git
 cd f1-data-hub
-
-# 2. Create virtual environment
 python -m venv .venv
-
-# 3. Activate environment (Windows)
-.\.venv\Scripts\activate
-# Activate environment (Mac/Linux)
-# source .venv/bin/activate
-
-# 4. Install dependencies
+.venv\Scripts\activate        # Windows
+# source .venv/bin/activate   # macOS / Linux
 pip install -r requirements.txt
-
-# 5. Run application
 streamlit run app.py
 ```
+
+## Why not FastF1?
+
+Earlier versions used FastF1. Its timing-data download now requires a paid F1 TV account, which made every session fail with "no data" on the deployed site. OpenF1 and Jolpica-Ergast are free and need no account.
+
+## Disclaimer
+
+F1 Data Hub is a non-commercial educational and hobby project. It is not affiliated with, endorsed by or associated with Formula 1, the FIA or any team. F1, FORMULA ONE and related marks are trademarks of Formula One Licensing B.V. Driver headshots and track maps © Formula 1; champion photos and circuit layout diagrams come from Wikimedia Commons (see Wikipedia for licences).
+
+Built by [Çağlar Mesci](https://github.com/caglar-mesci).

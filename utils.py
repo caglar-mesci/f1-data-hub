@@ -43,14 +43,6 @@ def td_series_to_seconds(td_series: pd.Series) -> pd.Series:
     return td_series.dt.total_seconds()
 
 
-def safe_driver_fullname(session: Any, abbr: str) -> str:
-    """Map a driver abbreviation (e.g., 'VER') to their full driver name."""
-    try:
-        return session.get_driver(abbr)["FullName"]
-    except Exception:
-        return abbr
-
-
 def get_fastest_sectors(laps: pd.DataFrame) -> Dict[str, str]:
     """Returns fastest sector times formatted clearly, for text metrics."""
     res = {"s1": "N/A", "s2": "N/A", "s3": "N/A"}
@@ -69,11 +61,25 @@ def filter_by_lap_range(laps: pd.DataFrame, lap_range: Tuple[int, int]) -> pd.Da
     return laps[(laps["LapNumber"] >= start) & (laps["LapNumber"] <= end)]
 
 
+def pick_quicklaps(laps: pd.DataFrame, threshold: float = 1.07) -> pd.DataFrame:
+    """Keep representative laps: no pit in/out laps, and within 107% of the fastest lap."""
+    if laps.empty:
+        return laps
+    clean = laps
+    for flag in ("PitIn", "PitOut"):
+        if flag in clean.columns:
+            clean = clean[~clean[flag].fillna(False).astype(bool)]
+    lt = clean["LapTime"].dropna()
+    if lt.empty:
+        return clean.iloc[0:0]
+    return clean[clean["LapTime"] <= lt.min() * threshold]
+
+
 def laps_for_pace(laps: pd.DataFrame, quicklaps_only: bool, lap_range: Tuple[int, int]) -> pd.DataFrame:
     """Prepare laps for pace and delta charts."""
     laps = filter_by_lap_range(laps, lap_range)
     if quicklaps_only:
-        laps = laps.pick_quicklaps()
+        laps = pick_quicklaps(laps)
     return laps
 
 
@@ -92,8 +98,8 @@ def compute_kpis(laps: pd.DataFrame) -> Dict[str, Any]:
     best = lt.min() if not lt.empty else pd.NaT
 
     pits = 0
-    if "PitInTime" in laps.columns:
-        pits = int(laps["PitInTime"].notna().sum())
+    if "PitIn" in laps.columns:
+        pits = int(laps["PitIn"].fillna(False).astype(bool).sum())
 
     lap_count = int(laps["LapNumber"].nunique()) if "LapNumber" in laps.columns else 0
     return {"avg": avg, "best": best, "pits": pits, "laps": lap_count}
